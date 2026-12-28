@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fluid Current — Silent Visual Study</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f8f6;--sub:#c3d1cf;--muted:#a6b7b4;--accent:#9ee7c0;--panel:#101b20;--edge:#ffffff15;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#091317;color:var(--ink);min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#14252b 0%,#091317 56%);font-size:15px}
+main{width:min(1220px,100%);margin:0 auto;padding:clamp(18px,3vw,42px) clamp(14px,3vw,36px) 34px}
+.header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 9px;color:var(--accent);font:600 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.eyebrow:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+h1{font-weight:650;font-size:clamp(31px,5vw,49px);line-height:1.03;letter-spacing:-.045em;margin:0}
+.lede{max-width:560px;color:var(--sub);font-size:14px;line-height:1.55;margin:10px 0 0}
+.offline-chip{display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);border:1px solid var(--edge);background:#142126;border-radius:999px;padding:8px 13px;font-size:12px}
+.offline-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.86fr) minmax(0,.85fr) minmax(145px,.9fr);gap:10px;padding:12px;border:1px solid var(--edge);border-radius:17px;background:#142126;margin-bottom:12px}
+.control{min-width:0;display:flex;flex-direction:column;gap:6px}
+.control label,.range-label{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.035em}
+.control select{width:100%;min-width:0;min-height:38px;border:1px solid #ffffff14;border-radius:9px;padding:8px 26px 8px 10px;background:#0c171b;color:var(--ink);font:inherit;font-weight:550;appearance:none;cursor:pointer;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4 6 7.5 9.5 4' stroke='%23b8cbc6' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px}
+.range-label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.range-line{display:flex;align-items:center;height:38px;background:#0c171b;border:1px solid #ffffff14;border-radius:9px;padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;min-height:27px;cursor:pointer}
+button,select,input{touch-action:manipulation}
+button{border:1px solid #ffffff17;background:#142126;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;min-height:42px;padding:10px 14px;border-radius:10px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:#ffffff49;background-color:#1a2b31}
+button:active:not(:disabled){background-color:#213438}
+button:disabled{opacity:.65;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true]{border-color:#ffffff35}
+button.primary{background:var(--accent);color:#0a1518;border-color:transparent;font-weight:700;min-width:126px}
+button.primary:hover:not(:disabled){filter:brightness(1.06);background:var(--accent);border-color:transparent}
+.stage{width:100%;aspect-ratio:16/9;max-height:680px;min-height:300px;position:relative;border-radius:22px;overflow:hidden;background:#162d32;border:1px solid #ffffff27;isolation:isolate}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
+.stage-header{position:absolute;top:clamp(14px,2vw,22px);left:clamp(14px,2vw,22px);right:clamp(14px,2vw,22px);display:flex;justify-content:space-between;align-items:start;gap:10px;pointer-events:none}
+.stage-tag,.stage-dim{border:1px solid #ffffff24;background:#0a1519c9;padding:8px 11px;border-radius:999px;font:600 11px var(--mono);letter-spacing:.01em;color:#eff8f5;white-space:nowrap}
+.stage-tag{display:flex;gap:8px;align-items:center}
+.stage-tag i{height:6px;width:6px;background:var(--accent);border-radius:50%}
+.reading-card{position:absolute;left:clamp(14px,3.2vw,35px);bottom:clamp(14px,3.2vw,35px);width:min(41%,365px);padding:clamp(14px,2vw,24px);border:1px solid #ffffff29;background:#10191ede;border-radius:17px;color:#f3f8f6;box-shadow:0 10px 24px #02080b1f}
+.reading-label{color:#d0ded9;font:600 10px var(--mono);letter-spacing:.11em;text-transform:uppercase;margin:0 0 11px}
+.reading-card h2{font-size:clamp(21px,3.1vw,34px);letter-spacing:-.035em;line-height:1.05;font-weight:650;margin:0 0 8px}
+.reading-card p:last-child{color:#d0ded9;font-size:13px;line-height:1.45;margin:0}
+.stage-note{position:absolute;bottom:clamp(14px,3vw,32px);right:clamp(14px,3vw,32px);background:#0a1519b8;border:1px solid #ffffff15;border-radius:999px;padding:8px 12px;color:#e6f1ee;letter-spacing:.01em;font-size:11px;pointer-events:none}
+.transport{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;background:#142126;border:1px solid var(--edge);padding:10px 13px;border-radius:17px;flex-wrap:wrap}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions .small{font-size:12px;min-height:38px;padding:9px 12px}
+.signal{display:flex;align-items:center;gap:12px;padding:4px 4px 4px 10px}
+.signal-label{font:600 10px var(--mono);letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.meters{display:grid;grid-template-columns:repeat(3,60px);gap:8px}
+.meter{display:grid;gap:4px;color:var(--sub);font-size:10px}
+progress{width:60px;height:6px;appearance:none;border:none;border-radius:20px;overflow:hidden;background:#293b40;color:var(--accent)}
+progress::-webkit-progress-bar{background:#293b40;border-radius:20px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:20px}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-top:15px;color:var(--muted);font-size:12px;line-height:1.5}
+.foot p{margin:0;max-width:680px}
+.foot .technical{font:10px/1.5 var(--mono);text-align:right;color:#8ca19f}
+@media(max-width:850px){.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.header{align-items:flex-start}.transport{justify-content:flex-start}.signal{padding-left:0}.stage{min-height:330px}.reading-card{width:min(50%,340px)}}
+@media(max-width:560px){main{padding:20px 12px}.header{display:block}.offline-chip{display:inline-flex;margin-top:12px}.lede{font-size:13px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.control:last-child{grid-column:1/-1}.stage{aspect-ratio:4/5;min-height:390px;border-radius:17px}.stage-header{gap:5px}.stage-tag,.stage-dim{font-size:10px;padding:7px 9px}.reading-card{bottom:46px;width:calc(100% - 28px);max-width:320px}.stage-note{bottom:14px;right:14px}.transport{gap:10px;padding:10px}.actions{gap:6px}.actions button{flex-grow:1}.signal{justify-content:space-between;width:100%}.meters{grid-template-columns:repeat(3,minmax(40px,60px));gap:9px}.foot{display:block}.foot .technical{text-align:left;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main aria-label="Offline deforming fluid renderer">
+<header class="header">
+ <div>
+  <p class="eyebrow">Fluid · Background study</p>
+  <h1>Color in motion.</h1>
+  <p class="lede">A real dye field bends, folds and flows with the signal. The room, controls and text stay perfectly still.</p>
+ </div>
+ <span class="offline-chip" title="This prototype is silent and offline.">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h3l3-4v8l-3-4H3M13 8l4 4m0-4-4 4"/></svg>
+  Offline · Silent study
+ </span>
+</header>
+<section class="controls" aria-label="Visual controls">
+ <div class="control"><label for="style-select">Fluid style</label><select id="style-select"></select></div>
+ <div class="control"><label for="palette-select">Album-inspired color</label><select id="palette-select"></select></div>
+ <div class="control"><label for="signal-select">Synthetic signal</label><select id="signal-select"><option value="drift">Gentle drift</option><option value="pulse" selected>Rhythmic pulse</option><option value="dynamic">Dynamic current</option></select></div>
+ <div class="control"><label for="quality-select">Render detail</label><select id="quality-select"><option value="low">Low</option><option value="balanced" selected>Balanced</option><option value="high">High detail</option></select></div>
+ <div class="control"><div class="range-label"><label for="strength-input">Motion strength</label><output id="strength-value" for="strength-input">85%</output></div><div class="range-line"><input id="strength-input" type="range" min="0" max="100" step="1" value="85"></div></div>
+</section>
+<section class="stage" id="fluid-stage" aria-label="Deforming fluid preview">
+ <canvas id="fluid-background" width="192" height="108" aria-hidden="true">Fluid visualization requires canvas support.</canvas>
+ <div class="stage-header"><span class="stage-tag"><i></i><span id="preview-status" role="status" aria-live="polite">Ready</span></span>
+ <span class="stage-dim" id="field-dimensions">Fluid field</span></div>
+ <aside class="reading-card" id="reading-overlay" aria-label="Stationary reading overlay">
+   <p class="reading-label">Reading preview · fixed position</p>
+   <h2 id="style-title">Silk Current</h2>
+   <p id="style-description">Broad sweeping folds that soften and bend as the sound changes.</p>
+ </aside>
+ <span class="stage-note">Fixed camera · moving dye only</span>
+</section>
+<section class="transport" aria-label="Animation controls">
+ <div class="actions">
+  <button type="button" id="play-toggle" class="primary" aria-pressed="true">Pause preview</button>
+  <button type="button" id="reduced-toggle" class="small" aria-pressed="false">Reduced motion off</button>
+  <button type="button" id="overlay-toggle" class="small" aria-pressed="true">Hide reading preview</button>
+  <button type="button" id="reset-view" class="small">Reset motion field</button>
+ </div>
+ <div class="signal" aria-label="Synthetic signal intensity">
+  <span class="signal-label">SIGNAL</span>
+  <div class="meters">
+   <label class="meter">Bass<progress id="meter-bass" max="1" value="0"></progress></label>
+   <label class="meter">Mid<progress id="meter-mid" max="1" value="0"></progress></label>
+   <label class="meter">High<progress id="meter-high" max="1" value="0"></progress></label>
+  </div>
+ </div>
+</section>
+<footer class="foot">
+ <p>Three original motion styles, seven synthetic color palettes. The demo uses numerical feature envelopes only; it does not play music or read your library. Pause and reduced motion suspend the field.</p>
+ <p class="technical">2D VELOCITY · LOCAL CURL · DYE ADVECTION<br>STANDALONE RENDERER CONCEPT</p>
+</footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const __palettes=(()=>{
+// Original designer-authored palettes for the offline fluid prototype.
+// No downloaded artwork or music; these colors are synthetic design fixtures.
+const palette=(id,label,colors,accent)=>Object.freeze({id,label,colors:Object.freeze(colors),ink:"#F3F8F6",muted:"#D0DED9",accent});
+const PALETTES=Object.freeze([
+  palette("tidal-jade","Tidal Jade",["#07161B","#153D42","#276D66","#77BFA6","#D6F4E2"],"#9EE7C0"),
+  palette("deep-indigo","Midnight Indigo",["#090F23","#27345B","#485D9E","#9DADD9","#E3E9FC"],"#B1C6FB"),
+  palette("ember-rose","Ember Rose",["#1D1019","#502D42","#A4534E","#DE9478","#FFE4C7"],"#FFD0AB"),
+  palette("violet-mist","Violet Mist",["#160F24","#30264F","#735B9D","#B6A0DB","#EEE4FF"],"#DDC5FA"),
+  palette("golden-hour","Golden Hour",["#121815","#393D2D","#857448","#C8AE6C","#F7E8B5"],"#F1DB92"),
+  palette("silver-fjord","Silver Fjord",["#111926","#354555","#6E8997","#B0D0D8","#E5F6F2"],"#D5ECF2"),
+  palette("berry-ink","Berry Ink",["#180D19","#4F293B","#8F4770","#C28FBE","#F7DBEF"],"#F2BBE4"),
+]);
+const STYLES=Object.freeze({
+  silk:Object.freeze({label:"Silk Current",description:"Broad sweeping folds that soften and bend as the sound changes.",palette:"tidal-jade",
+    character:"slow local folds, smooth shading, sparse highlights",motion:"slow breathing curvature; bass bends the fabric instead of scaling the screen"}),
+  contour:Object.freeze({label:"Contour Tide",description:"Defined ribbons of color that curl, narrow and flow into each other.",palette:"deep-indigo",
+    character:"thin luminous ridges over wider dark fluid bands",motion:"asymmetric local curl, variable ribbon width and direction"}),
+  bloom:Object.freeze({label:"Chromatic Bloom",description:"Ink-like pools that expand and merge instead of moving as a single sheet.",palette:"ember-rose",
+    character:"soft lobed pools with small distinct color boundaries",motion:"slow dye advection and bloom radius modulation with bass/mid energy"}),
+});
+function paletteById(id){
+  return PALETTES.find(p=>p.id===id)||PALETTES[0];
+}
+// Four safe, consistent reading surfaces. These are prototype UI design references,
+// not renderer output or installed theme overrides. Fractions are RGBA alpha.
+const UI_TOKENS=Object.freeze({
+  text:"#F3F8F6",muted:"#D0DED9",
+  content:Object.freeze({ink:"#0A1519",opacity:0.78}),
+  sidebar:Object.freeze({ink:"#101C20",opacity:0.87}),
+  deck:Object.freeze({ink:"#142224",opacity:0.90}),
+  lyrics:Object.freeze({ink:"#10191E",opacity:0.86}),
+  card:Object.freeze({ink:"#16242A",opacity:0.88}),
+  focus:"#ABEDCC",disabled:"#81918E",
+  // High energetic highlights belong on the moving stage and gutters, not behind text.
+  panelRadius:16,deckRadius:24,panelGap:12,focusWidth:2,
+});
+
+
+return {PALETTES,STYLES,paletteById};
+})();
+const __field=(()=>{
+// Original silent, deterministic 2-D dye/velocity field for the standalone Ampify fluid concept.
+// No audio API, provider, network, DOM, or external dependency. Coordinates never move the camera.
+const TAU = Math.PI * 2;
+const DEFAULT_COLORS = ["#071620","#163944","#32796F","#72C9B3","#F5F5D9"];
+const LUT_SIZE = 1024;
+const FIELD_STYLES = Object.freeze(["silk", "contour", "bloom"]);
+const clamp = (v,lo=0,hi=1)=>v<lo?lo:v>hi?hi:v;
+const finite = (v,fallback=0)=>Number.isFinite(v)?v:fallback;
+const channel = (v)=>clamp(finite(v));
+const smooth = (a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const fract = x=>x-Math.floor(x);
+const linear = x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4;
+const srgb = x=>Math.round(255*clamp(x<=0.0031308?12.92*x:1.055*x**(1/2.4)-0.055));
+const STOP_POS = [0,.24,.51,.77,1];
+
+function asPalette(colors) {
+  return Array.isArray(colors)&&colors.length===5&&colors.every(v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v))
+    ? colors : DEFAULT_COLORS;
+}
+function paletteLinear(colors, out = new Float32Array(15)) {
+  const values=asPalette(colors);
+  for(let i=0;i<5;i++){
+    const n=Number.parseInt(values[i].slice(1),16),j=i*3;
+    out[j]=linear(((n>>16)&255)/255);out[j+1]=linear(((n>>8)&255)/255);out[j+2]=linear((n&255)/255);
+  }
+  return out;
+}
+function mixPalette(from,to,t,out=new Float32Array(15)) {
+  const weight=channel(t);
+  for(let i=0;i<15;i++)out[i]=from[i]+(to[i]-from[i])*weight;
+  return out;
+}
+function makePaletteLUT(colors, out = new Uint8ClampedArray(LUT_SIZE*4)) {
+  const p=colors instanceof Float32Array&&colors.length===15?colors:paletteLinear(colors);
+  let k=0;
+  for(let i=0;i<LUT_SIZE;i++){
+    const t=i/(LUT_SIZE-1);
+    while(k<3&&t>STOP_POS[k+1])k++;
+    const a=k*3,b=a+3,weight=smooth(STOP_POS[k],STOP_POS[k+1],t),j=i*4;
+    out[j]=srgb(p[a]+(p[b]-p[a])*weight);
+    out[j+1]=srgb(p[a+1]+(p[b+1]-p[a+1])*weight);
+    out[j+2]=srgb(p[a+2]+(p[b+2]-p[a+2])*weight);
+    out[j+3]=255;
+  }
+  return out;
+}
+const DEFAULT_LUT=makePaletteLUT(DEFAULT_COLORS);
+
+function random32(seed) {
+  let state=(Number.isFinite(seed)?seed:1)>>>0;
+  if(!state)state=0x5d1271b;
+  return ()=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)/4294967296;};
+}
+function size(value, fallback, maximum) {
+  return clamp(Number.isFinite(value)?Math.round(value):fallback,32,maximum);
+}
+function sample(a,w,h,x,y) {
+  x=clamp(x,0,w-1.00001);y=clamp(y,0,h-1.00001);
+  const x0=x|0,y0=y|0,i=y0*w+x0,tx=x-x0,ty=y-y0;
+  const top=a[i]+(a[i+1]-a[i])*tx,bottom=a[i+w]+(a[i+w+1]-a[i+w])*tx;
+  return top+(bottom-top)*ty;
+}
+function pairBounds(a,w,h,x,y) {
+  // Fast scalar closure is avoided by inlining this direct grid footprint.
+  const i=(clamp(y,0,h-1.00001)|0)*w+(clamp(x,0,w-1.00001)|0);
+  return i;
+}
+
+class FluidField {
+  constructor({width=192,height=108,seed=17}={}) {
+    this.width=size(width,192,384);
+    this.height=size(height,108,256);
+    this.seed=(Number.isFinite(seed)?seed:17)>>>0;
+    const n=this.width*this.height;
+    this.length=n;
+    // All simulation buffers allocated exactly once for this quality/dimension.
+    for(const k of ["dye","accent","dyeForward","accentForward","dyeNext","accentNext",
+      "dyeOrigin","accentOrigin","sourceWeight","velocityX","velocityY","vxNext","vyNext",
+      "pressure","pressureNext","divergence","flowX1","flowY1","flowX2","flowY2","flowX3","flowY3"]) this[k]=new Float32Array(n);
+    this.reset();
+  }
+
+  reset() {
+    const w=this.width,h=this.height,asp=w/h, rng=random32(this.seed),
+      p0=rng()*TAU,p1=rng()*TAU,p2=rng()*TAU,p3=rng()*TAU;
+    this.time=0;this.steps=0;
+    this.velocityX.fill(0);this.velocityY.fill(0);this.pressure.fill(0);this.pressureNext.fill(0);
+    // Broad diagonal folds and intersecting, softly warped dye pools.
+    // The dyes are seeded once and then carried by velocity; the pixel camera never changes.
+    const centers=[
+      [.25,.31,.39,1],[.68,.64,.39,-1],[.77,.19,.27,1],[.22,.76,.29,-1],
+      [.48,.47,.44,1],[.50,.15,.27,-1]
+    ];
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const X=(x+.5)/w,Y=(y+.5)/h;
+      const wx=X+.12*Math.sin(5.1*Y+2.5*X+p0)+.07*Math.sin(9*Y-3*X+p2);
+      const wy=Y+.17*Math.sin(5.2*X-1.9*Y+p1)+.07*Math.cos(8.4*X+2*Y+p3);
+      const fold=3.7*wx+4.8*wy+.67*Math.sin(4.4*wx-3.6*wy+p2)+.23*Math.cos(8.4*wy+p3);
+      const cross=5.6*wx-4.0*wy+.73*Math.sin(4.5*wy+2.4*wx+p3);
+      const broad=.5+.5*Math.sin(fold);
+      const secondary=.5+.5*Math.sin(cross);
+      const fine=.5+.5*Math.cos(1.8*fold+.45*Math.sin(cross+p0));
+      this.dye[i]=this.dyeOrigin[i]=clamp(.10+.69*broad+.11*secondary+.07*fine);
+      this.accent[i]=this.accentOrigin[i]=clamp(.17+.50*secondary+.16*(1-broad)+.12*Math.sin(fold+cross+p1));
+      const rim=Math.max(Math.abs(X-.5)*2,Math.abs(Y-.5)*2);
+      this.sourceWeight[i]=.002+.032*smooth(.64,1,rim);
+      const edge=Math.sin(Math.PI*X)*Math.sin(Math.PI*Y);
+      // Three fixed, local curl bases. Alternating strengths form shear and
+      // stretching, rather than uniform translation/rotation/zoom.
+      for(let group=0;group<3;group++){
+        let ax=0,ay=0;
+        for(let c=group*2;c<group*2+2;c++){
+          const [cx,cy,r,sign]=centers[c];
+          const dx=(X-cx)*asp,dy=Y-cy,d2=(dx*dx+dy*dy)/(r*r);
+          const envelope=Math.exp(-d2*1.7)*sign;
+          ax+=-dy/r*envelope;ay+=dx/r*envelope;
+        }
+        if(group===0){this.flowX1[i]=ax*edge;this.flowY1[i]=ay*edge;}
+        else if(group===1){this.flowX2[i]=ax*edge;this.flowY2[i]=ay*edge;}
+        else{this.flowX3[i]=ax*edge;this.flowY3[i]=ay*edge;}
+      }
+    }
+  }
+
+  resampleFrom(other) {
+    if(!(other instanceof FluidField))return this;
+    const w=this.width,h=this.height,ow=other.width,oh=other.height;
+    const factor=h/oh;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const px=(x+.5)*ow/w-.5,py=(y+.5)*oh/h-.5;
+      this.dye[i]=sample(other.dye,ow,oh,px,py);
+      this.accent[i]=sample(other.accent,ow,oh,px,py);
+      this.velocityX[i]=sample(other.velocityX,ow,oh,px,py)*factor;
+      this.velocityY[i]=sample(other.velocityY,ow,oh,px,py)*factor;
+    }
+    this.time=other.time;this.steps=other.steps;
+    this.setBoundary(this.velocityX,this.velocityY);
+    return this;
+  }
+
+  step(forces={}, delta=1/60) {
+    if(!forces || forces.active===false) return false;
+    const dt=clamp(finite(delta),0,1/24);
+    if(dt<=0) return false;
+    this.time+=dt;this.steps++;
+    const w=this.width,h=this.height,n=this.length;
+    const u=this.velocityX,v=this.velocityY;
+    const pulse=channel(forces.pulse),low=channel(forces.bass),mid=channel(forces.mid),energy=channel(forces.energy);
+    const detail=channel(forces.detail),curl=channel(forces.vorticity),advection=channel(forces.advection);
+    const strength=forces.forceScale===undefined?1:channel(forces.forceScale);
+    // Original field gently breathes when a preview runs; bass and midrange
+    // energize different local flow bases. No global zoom, rotation or shift.
+    const a=(.105+.27*advection+.18*low+.28*pulse)*(.80+.20*Math.sin(this.time*.47));
+    const b=(.070+.38*mid+.08*curl)*(.78+.22*Math.cos(this.time*.63+.4));
+    const coarseEnergy=Math.min(energy,Math.max(low,mid));
+    const c=(.055+.18*coarseEnergy+.21*curl+.09*detail)*(.66+.34*Math.sin(this.time*.79+1.2));
+    const damping=Math.exp(-dt*1.45);
+    const drive=dt*h*strength;
+    const limit=h*.9;
+    for(let i=0;i<n;i++){
+      u[i]=clamp(u[i]*damping+drive*(this.flowX1[i]*a+this.flowX2[i]*b+this.flowX3[i]*c),-limit,limit);
+      v[i]=clamp(v[i]*damping+drive*(this.flowY1[i]*a+this.flowY2[i]*b+this.flowY3[i]*c),-limit,limit);
+    }
+    if(strength>0&&Array.isArray(forces.impulses)){
+      for(let i=0;i<Math.min(8,forces.impulses.length);i++)this.addImpulse(forces.impulses[i],strength);
+    }
+    this.setBoundary(u,v);
+    this.advectVelocity(dt);
+    this.projectVelocity();
+    this.advectDye(dt,energy);
+    return true;
+  }
+
+  addImpulse(impulse, strength=1) {
+    if(!impulse||!Number.isFinite(impulse.x)||!Number.isFinite(impulse.y)||
+       !Number.isFinite(impulse.radius)||!Number.isFinite(impulse.strength))return;
+    const w=this.width,h=this.height,asp=w/h,r=clamp(impulse.radius,.035,.35);
+    const cx=clamp(impulse.x,.02,.98),cy=clamp(impulse.y,.02,.98);
+    const curl=clamp(finite(impulse.curl),-1,1),s=channel(impulse.strength)*strength*h*.60;
+    if(s<=0)return;
+    const xmin=Math.max(1,Math.floor((cx-r*2/asp)*w)),xmax=Math.min(w-2,Math.ceil((cx+r*2/asp)*w));
+    const ymin=Math.max(1,Math.floor((cy-r*2)*h)),ymax=Math.min(h-2,Math.ceil((cy+r*2)*h));
+    const u=this.velocityX,v=this.velocityY;
+    for(let y=ymin;y<=ymax;y++){
+      const dy=((y+.5)/h-cy)/r;
+      for(let x=xmin;x<=xmax;x++){
+        const dx=(((x+.5)/w-cx)*asp)/r,d2=dx*dx+dy*dy;
+        if(d2>=4)continue;
+        const fall=Math.exp(-d2*2)*s,i=y*w+x;
+        // Local torque deforms adjacent dye outlines; a small radial component
+        // is pressure-projected. Paired curls from the force module cancel net circulation.
+        u[i]=clamp(u[i]+(-dy*curl*.92+dx*.22)*fall,-h*.9,h*.9);
+        v[i]=clamp(v[i]+( dx*curl*.92+dy*.22)*fall,-h*.9,h*.9);
+      }
+    }
+  }
+
+  setBoundary(u,v) {
+    const w=this.width,h=this.height,tail=(h-1)*w;
+    for(let x=0;x<w;x++){v[x]=0;v[tail+x]=0;u[x]*=.55;u[tail+x]*=.55;}
+    for(let y=0;y<h;y++){const i=y*w;u[i]=0;u[i+w-1]=0;v[i]*=.55;v[i+w-1]*=.55;}
+  }
+
+  advectVelocity(dt) {
+    const w=this.width,h=this.height,u=this.velocityX,v=this.velocityY,nu=this.vxNext,nv=this.vyNext;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const bx=x-u[i]*dt,by=y-v[i]*dt;
+      nu[i]=sample(u,w,h,bx,by);nv[i]=sample(v,w,h,bx,by);
+    }
+    this.velocityX=nu;this.vxNext=u;this.velocityY=nv;this.vyNext=v;
+    this.setBoundary(nu,nv);
+  }
+
+  projectVelocity() {
+    const w=this.width,h=this.height,u=this.velocityX,v=this.velocityY,div=this.divergence;
+    let p=this.pressure,q=this.pressureNext;
+    p.fill(0);q.fill(0);div.fill(0);
+    for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++)
+      div[i]=.5*(u[i+1]-u[i-1]+v[i+w]-v[i-w]);
+    // Fixed-cost local pressure relaxation (bounded for all input, no convergence loop).
+    for(let k=0;k<8;k++){
+      for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++)
+        q[i]=.25*(p[i-1]+p[i+1]+p[i-w]+p[i+w]-div[i]);
+      for(let x=1;x<w-1;x++){q[x]=q[x+w];q[(h-1)*w+x]=q[(h-2)*w+x];}
+      for(let y=0;y<h;y++){const i=y*w;q[i]=q[i+1];q[i+w-1]=q[i+w-2];}
+      const tmp=p;p=q;q=tmp;
+    }
+    this.pressure=p;this.pressureNext=q;
+    for(let y=1;y<h-1;y++)for(let x=1,i=y*w+1;x<w-1;x++,i++){
+      u[i]-=.5*(p[i+1]-p[i-1]);v[i]-=.5*(p[i+w]-p[i-w]);
+    }
+    this.setBoundary(u,v);
+  }
+
+  advectDye(dt, energy) {
+    const w=this.width,h=this.height,u=this.velocityX,v=this.velocityY;
+    const a=this.dye,b=this.accent,fa=this.dyeForward,fb=this.accentForward,na=this.dyeNext,nb=this.accentNext;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const bx=x-u[i]*dt,by=y-v[i]*dt;
+      fa[i]=sample(a,w,h,bx,by);fb[i]=sample(b,w,h,bx,by);
+    }
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      const ux=u[i]*dt,vy=v[i]*dt,j=pairBounds(a,w,h,x-ux,y-vy);
+      // MacCormack advection with a local monotonic limiter preserves thin
+      // dye contours without ringing or unbounded density. This is real
+      // material transport through the field, not a moving texture/camera.
+      const correctedA=fa[i]+.5*(a[i]-sample(fa,w,h,x+ux,y+vy));
+      const correctedB=fb[i]+.5*(b[i]-sample(fb,w,h,x+ux,y+vy));
+      const alo=Math.min(a[j],a[j+1],a[j+w],a[j+w+1]),ahi=Math.max(a[j],a[j+1],a[j+w],a[j+w+1]);
+      const blo=Math.min(b[j],b[j+1],b[j+w],b[j+w+1]),bhi=Math.max(b[j],b[j+1],b[j+w],b[j+w+1]);
+      const refresh=dt*this.sourceWeight[i]*(1+.20*energy);
+      const aa=clamp(correctedA,alo,ahi),bb=clamp(correctedB,blo,bhi);
+      na[i]=aa+(this.dyeOrigin[i]-aa)*refresh;nb[i]=bb+(this.accentOrigin[i]-bb)*refresh;
+    }
+    this.dye=na;this.dyeNext=a;this.accent=nb;this.accentNext=b;
+  }
+
+  // Pure pixel mapping of the current advected field. Output is owned by the
+  // caller and can be reused as ImageData.data; no pixel-surface allocation.
+  render(output, {style="silk",palette, lut}={}) {
+    const w=this.width,h=this.height,n=this.length,a=this.dye,b=this.accent;
+    if(!output||output.length!==n*4)throw new RangeError("RGBA output size must match the fluid grid");
+    const table = lut && lut.length===LUT_SIZE*4 ? lut : palette ? this.resolvePalette(palette) : DEFAULT_LUT;
+    const kind=style==="contour"?1:style==="bloom"?2:0;
+    for(let y=0,i=0,j=0;y<h;y++){
+      const upper=Math.max(0,y-1)*w,lower=Math.min(h-1,y+1)*w;
+      for(let x=0;x<w;x++,i++,j+=4){
+        const d=a[i],ink=b[i],left=y*w+Math.max(0,x-1),right=y*w+Math.min(w-1,x+1);
+        const gx=a[right]-a[left],gy=a[lower+x]-a[upper+x];
+        const nx=gx*w/10,ny=gy*h/7;
+        const g2=nx*nx+ny*ny;
+        const sheen=clamp(.5+(-nx*.28+ny*.42)/(1+g2));
+        let tone;
+        const inkGradient=Math.abs(b[right]-b[left])+Math.abs(b[lower+x]-b[upper+x]);
+        const dyeGradient=Math.abs(gx)+Math.abs(gy);
+        if(kind===1){
+          // Bright, nested liquid level sets. Widen the ridge in rapidly
+          // changing regions using its sampled spatial gradient so thin lines
+          // cannot break into checkerboard dots when the current stretches.
+          const f=fract(d*4.7+.42*ink),dist=Math.min(f,1-f);
+          const aa=clamp((dyeGradient*4.7+inkGradient*.42)*.32,.045,.19);
+          const line=1-smooth(aa*.34,Math.min(.32,.10+aa),dist);
+          const major=1-smooth(.03,.22,Math.abs(fract(d*1.57+.14*ink)-.5));
+          tone=.08+.31*d+.12*ink+.34*(.45+.55*sheen)*line+.13*major;
+        } else if(kind===2){
+          // Bloom follows the independently advected cross-dye rather than
+          // the silk fold silhouettes. Its interlocking lobes and membranes
+          // are a different geometry through the very same physical field.
+          const membrane=.28*d+.72*ink,pool=smooth(.27,.80,membrane);
+          const rim=1-smooth(.018,.17,Math.abs(membrane-.51));
+          const inner=smooth(.52,.88,ink-.15*(d-.5));
+          tone=.075+.46*pool+.19*inner+.24*rim*(.44+.56*sheen);
+        } else {
+          // Silk ribbons: broad folding surfaces, restrained directional
+          // glints and clean, wider antialiased seams.
+          const f=fract(d*2.35+.18*ink),aa=clamp((dyeGradient*2.35+inkGradient*.18)*.28,.025,.11);
+          const ridge=1-smooth(.015,.16+aa,Math.min(f,1-f));
+          const trough=smooth(.32,.72,f)*(1-smooth(.72,.95,f));
+          tone=.10+.48*d+.15*ink+.29*ridge*(.48+.52*sheen)-.10*trough+.05*(sheen-.5);
+        }
+        // Restrained, fixed lighting from the field geometry. No screen shake.
+        const t=(clamp(tone)*(LUT_SIZE-1))|0,k=t*4;
+        output[j]=table[k];output[j+1]=table[k+1];output[j+2]=table[k+2];output[j+3]=255;
+      }
+    }
+    return output;
+  }
+
+  resolvePalette(palette) {
+    const values=asPalette(palette);
+    const key=values.join("");
+    if(key!==this.paletteKey){this.paletteKey=key;this.paletteLut=makePaletteLUT(values,this.paletteLut);}
+    return this.paletteLut;
+  }
+
+  metrics() {
+    const n=this.length,w=this.width,h=this.height,a=this.dye,u=this.velocityX,v=this.velocityY;
+    let min=Infinity,max=-Infinity,sum=0,square=0,speed=0,sumU=0,sumV=0,gradient=0,invalid=0,dv=0,dc=0;
+    for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){
+      if(!Number.isFinite(a[i])||!Number.isFinite(u[i])||!Number.isFinite(v[i]))invalid++;
+      min=Math.min(min,a[i]);max=Math.max(max,a[i]);sum+=a[i];square+=a[i]*a[i];speed+=u[i]*u[i]+v[i]*v[i];sumU+=u[i];sumV+=v[i];
+      if(x+1<w)gradient+=Math.abs(a[i+1]-a[i]);
+      if(y+1<h)gradient+=Math.abs(a[i+w]-a[i]);
+      if(x>0&&x+1<w&&y>0&&y+1<h){dv+=Math.abs(.5*(u[i+1]-u[i-1]+v[i+w]-v[i-w]));dc++;}
+    }
+    return {width:w,height:h,steps:this.steps,time:this.time,dyeMin:min,dyeMax:max,dyeMean:sum/n,
+      dyeVariance:square/n-(sum/n)**2,gradientMean:gradient/(2*n-w-h),velocityRms:Math.sqrt(speed/n)/h,
+      meanVelocityX:sumU/n/h,meanVelocityY:sumV/n/h,divergenceMean:dc?dv/dc:0,invalid};
+  }
+}
+
+
+return {FluidField,paletteLinear,mixPalette,makePaletteLUT,LUT_SIZE};
+})();
+const __forces=(()=>{
+/**
+ * True-fluid prototype: original scalar audio-feature conditioner.
+ *
+ * This module deliberately knows nothing about audio samples, song identity,
+ * media APIs or drawing. It converts normalized synthetic/control features to
+ * a slowly varying flow field and occasional balanced *local* vortex pairs.
+ * It never asks a renderer to translate, rotate, zoom or flash the viewport.
+ *
+ * step(features, dtSeconds, mode):
+ *   features: {bass, mid, high, rms?, onset?}, finite normalized 0..1
+ *   mode:     {playing?: boolean, hidden?: boolean, reducedMotion?: boolean}
+ *   dtSeconds: simulation/control interval; gaps >0.25s reset without replay
+ *   returned continuous channels normalized [0,1]; detail <= 0.22.
+ *   forceScale is a separate user intensity multiplier. Local impulses are
+ *   new one-shot events; apply once, never hold them for the next frame.
+ *   x,y,radius use normalized viewport coordinates, curl signs oppose.
+ */
+
+const MAX_GAP = 0.25;
+const MAX_STEP = 0.02;
+const EPS = 1e-6;
+const DEFAULT_SEED = 0x6d2b79f5;
+const COOLDOWN_SECONDS = 0.36;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const unit = (x, fallback = 0) => Number.isFinite(x) ? clamp01(x) : fallback;
+const approach = (from, to, dt, attack, release) => {
+  const tau = to > from ? attack : release;
+  const value = to + (from - to) * Math.exp(-dt / tau);
+  return to === 0 && Math.abs(value) < EPS ? 0 : clamp01(value);
+};
+const smoothstep = (lo, hi, x) => {
+  const t = clamp01((x - lo) / (hi - lo));
+  return t * t * (3 - 2 * t);
+};
+
+function inputs(value) {
+  const f = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const bass = unit(f.bass), mid = unit(f.mid), high = unit(f.high);
+  // A missing RMS can be derived from the bands. An explicitly silent RMS
+  // gates band-floor noise, including an accidental isolated onset signal.
+  const rms = unit(f.rms, Math.max(bass * 0.8, mid * 0.75, high * 0.55));
+  const audible = smoothstep(0.006, 0.04, rms);
+  return {bass:bass * audible, mid:mid * audible, high:high * audible,
+    rms:rms * audible, onset:unit(f.onset) * audible};
+}
+function allowed(mode) {
+  const m = mode && typeof mode === "object" ? mode : {};
+  return (m.playing === undefined || m.playing === true) &&
+    (m.hidden === undefined || m.hidden === false) &&
+    (m.reducedMotion === undefined || m.reducedMotion === false);
+}
+
+function createAudioForces(options = {}) {
+  const intensity = unit(options?.intensity, 1);
+  const startSeed = Number.isSafeInteger(options?.seed) ? options.seed >>> 0 || DEFAULT_SEED : DEFAULT_SEED;
+  let seed = startSeed, bass, mid, high, energy, pulse, pulseDrive, bassSlow,
+    advection, vorticity, detail, cooldown, armed, needsPrime;
+
+  function clear(prime = false) {
+    bass = mid = high = energy = pulse = pulseDrive = bassSlow = advection = vorticity = detail = cooldown = 0;
+    armed = !prime;
+    needsPrime = prime;
+  }
+  clear();
+
+  function nextRandom() {
+    // Deterministic with a nonzero uint32 state; not a media fingerprint.
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967296;
+  }
+  function pair(level) {
+    const angle = nextRandom() * Math.PI * 2;
+    const cx = 0.34 + 0.32 * nextRandom();
+    const cy = 0.34 + 0.32 * nextRandom();
+    const halfDistance = 0.095 + 0.055 * nextRandom();
+    const dx = Math.cos(angle) * halfDistance, dy = Math.sin(angle) * halfDistance;
+    // Localized dipole: equal radii/strength, opposite circulation. This
+    // injects deformation/curl without an intentional whole-frame shove.
+    const strength = 0.26 + 0.46 * level;
+    const curl = (nextRandom() < 0.5 ? 1 : -1) * (0.38 + 0.42 * level);
+    const radius = 0.075 + 0.08 * level;
+    return [{x:cx-dx, y:cy-dy, radius, strength, curl},
+            {x:cx+dx, y:cy+dy, radius, strength, curl:-curl}];
+  }
+  function snapshot(impulses = []) {
+    const active = intensity > 0 && Math.max(energy, pulse, advection, vorticity, detail) > 0.001;
+    return {bass, mid, high, energy, pulse, advection, vorticity,
+      detail, active, forceScale:active ? intensity : 0, impulses:active ? impulses : []};
+  }
+  function advance(target, dt, impulses) {
+    bass = approach(bass, target.bass, dt, 0.035, 0.23);
+    mid = approach(mid, target.mid, dt, 0.16, 0.38);
+    high = approach(high, target.high, dt, 0.12, 0.31);
+    energy = approach(energy, Math.max(target.rms * 0.80, target.bass * 0.55,
+      target.mid * 0.65, target.high * 0.20), dt, 0.14, 0.35);
+
+    // Compare the near-instantaneous bass envelope to a slower memory;
+    // a held note is not an endless stream of kick events.
+    bassSlow = approach(bassSlow, target.bass, dt, 0.22, 0.49);
+    const novelty = Math.max(Math.max(0, bass - bassSlow), target.onset * 0.34);
+    cooldown = Math.max(0, cooldown - dt);
+    pulseDrive = approach(pulseDrive, 0, dt, 0.24, 0.24);
+    if (novelty <= 0.055) armed = true;
+    else if (novelty >= 0.13 && armed) {
+      armed = false;
+      if (cooldown <= EPS && bass >= 0.095 && target.bass >= 0.10 && !impulses.length) {
+        // Use the input amplitude and slow baseline, not the frame-dependent first crossing.
+        const level = clamp01(0.55 * target.bass + 0.35 * Math.max(0, target.bass - bassSlow) + 0.10 * target.onset);
+        pulseDrive = Math.max(pulseDrive, level);
+        cooldown = COOLDOWN_SECONDS;
+        impulses.push(...pair(level));
+      }
+    }
+    pulse = approach(pulse, pulseDrive, dt, 0.055, 0.25);
+
+    // Continuous mids drive the long-lived flow. Bass mainly adds local
+    // circulation. Highs affect only subtle detail, not the coarse flow,
+    // pulse, brightness or palette.
+    advection = approach(advection, 0.67 * mid + 0.10 * bass, dt, 0.19, 0.40);
+    vorticity = approach(vorticity, 0.33 * bass + 0.43 * pulse + 0.11 * mid, dt, 0.14, 0.36);
+    detail = Math.min(0.22, approach(detail, 0.22 * high, dt, 0.18, 0.34));
+  }
+
+  return {
+    step(features, dt, mode = {}) {
+      if (!allowed(mode) || intensity === 0 || !Number.isFinite(dt) || dt < 0 || dt > MAX_GAP) {
+        // No catch-up impulses, accumulated drift or stale queued force
+        // after visibility, pause, reduced-motion or scheduling gaps.
+        clear(true);
+        return snapshot();
+      }
+      if (dt === 0) return snapshot();
+      const target = inputs(features);
+      if (needsPrime) {
+        // The first reading after re-entry establishes a baseline for onset
+        // detection. Continuous channels still rise smoothly from zero.
+        bassSlow = target.bass;
+        needsPrime = false;
+      }
+      const steps = Math.max(1, Math.ceil(dt / MAX_STEP));
+      const impulses = [];
+      for (let i = 0; i < steps; i++) advance(target, dt / steps, impulses);
+      return snapshot(impulses);
+    },
+    reset() { seed = startSeed; clear(); return snapshot(); },
+  };
+}
+
+return {createAudioForces};
+})();
+const {PALETTES,STYLES,paletteById}=__palettes;
+const {FluidField,paletteLinear,mixPalette,makePaletteLUT,LUT_SIZE}=__field;
+const {createAudioForces}=__forces;
+
+const byId=id=>document.getElementById(id);
+const canvas=byId("fluid-background"),stage=byId("fluid-stage"),styleSelect=byId("style-select"),
+  paletteSelect=byId("palette-select"),qualitySelect=byId("quality-select"),strengthInput=byId("strength-input"),
+  strengthValue=byId("strength-value"),playButton=byId("play-toggle"),reduceButton=byId("reduced-toggle"),
+  overlayButton=byId("overlay-toggle"),signalSelect=byId("signal-select"),resetButton=byId("reset-view"),
+  status=byId("preview-status"),styleTitle=byId("style-title"),styleDescription=byId("style-description"),
+  dimensionsText=byId("field-dimensions"),signalBass=byId("meter-bass"),signalMid=byId("meter-mid"),
+  signalHigh=byId("meter-high"),stageOverlay=byId("reading-overlay");
+const media=matchMedia("(prefers-reduced-motion: reduce)");
+const reducedSystem=()=>media.matches;
+const qualityBudgets=Object.freeze({low:12000,balanced:30000,high:52000});
+const styles=Object.keys(STYLES);
+const DT=1/60, seed=0x38B13;
+const clamp01=n=>n<0?0:n>1?1:n;
+const smooth=t=>{t=clamp01(t);return t*t*(3-2*t);};
+let style="silk",paletteId=STYLES[style].palette,quality="balanced",signal="pulse",playing=!reducedSystem(),
+  reducedUser=false,overlay=true,paletteLocked=false,contextLost=false,pageSuspended=false,context=null,field=null,imageData=null,
+  frameId=0,previousTime=null,accumulator=0,simulationTime=0,signalTime=0,renderCount=0,frameStepCount=0,allocationCount=0,
+  targetStrength=.85,currentStrength=.85,lastDisplayAt=-Infinity,resizePending=false,resetCount=0;
+let paletteCurrent=paletteLinear(paletteById(paletteId).colors),paletteStart=new Float32Array(paletteCurrent),paletteTarget=new Float32Array(paletteCurrent),
+  paletteElapsed=1.1,paletteDuration=1.1,lut=makePaletteLUT(paletteCurrent),paletteDirty=false;
+const conditioner=createAudioForces({seed,intensity:1});
+let lastForce={bass:0,mid:0,high:0,pulse:0,energy:0,active:false},lastStatus="";
+const stateReduced=()=>reducedUser||reducedSystem();
+const eligible=()=>playing&&!document.hidden&&!pageSuspended&&!stateReduced()&&!contextLost&&!!context&&targetStrength>0;
+const mode=()=>({playing:playing&&targetStrength>0&&!contextLost,hidden:document.hidden||pageSuspended,reducedMotion:stateReduced()});
+
+function syntheticFeatures(t,profile="pulse"){
+  // Control envelopes only. This is not audio synthesis: no media, melody,
+  // microphone, player, speaker or account is accessed.
+  if(profile==="drift"){
+    const low=.20+.17*(1+Math.sin(t*.64))/2;
+    return {bass:low,mid:.45+.22*Math.sin(t*.83+.5),high:.09+.07*Math.sin(t*1.2),rms:.28+.10*Math.sin(t*.71),onset:0};
+  }
+  const period=profile==="dynamic"?.58:.72,phase=(t%period)/period,hit=Math.exp(-phase*9.8),
+    double=profile==="dynamic"?.30*Math.exp(-(((phase-.48)*12)**2)):0;
+  const mid=.28+.32*(.5+.5*Math.sin(t*1.23+.7))+.08*hit;
+  const bass=clamp01(.19+.73*hit+double+.05*Math.sin(t*.65));
+  const high=clamp01(.11+.15*Math.exp(-phase*14)+.09*(.5+.5*Math.sin(t*4.1)));
+  return {bass,mid,high,rms:clamp01(.17+.43*hit+.11*mid),onset:phase<.05?1:0};
+}
+
+function gridSize(){
+  const bounds=stage.getBoundingClientRect();
+  const ratio=Math.max(.46,Math.min(2.4,(bounds.width||16)/(bounds.height||9)));
+  const budget=qualityBudgets[quality]||qualityBudgets.balanced;
+  let width=Math.sqrt(budget*ratio),height=width/ratio;
+  const scale=Math.min(1,384/width,256/height);
+  return {width:Math.max(32,Math.round(width*scale)),height:Math.max(32,Math.round(height*scale))};
+}
+function rebuildGrid(force=false){
+  if(contextLost)return;
+  const {width,height}=gridSize();
+  if(!force&&field&&field.width===width&&field.height===height)return;
+  const next=new FluidField({width,height,seed});
+  if(field&&!force)next.resampleFrom(field);
+  field=next;
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
+  context=canvas.getContext("2d",{alpha:false});
+  if(!context){contextLost=true;stopScheduled();syncControls();return;}
+  imageData=context.createImageData(width,height);allocationCount++;
+  dimensionsText.textContent=width+" × "+height+" field";
+  paint();
+}
+function updatePalette(dt){
+  if(paletteElapsed>=paletteDuration&&!paletteDirty)return;
+  paletteElapsed=Math.min(paletteDuration,paletteElapsed+dt);
+  mixPalette(paletteStart,paletteTarget,smooth(paletteElapsed/paletteDuration),paletteCurrent);
+  makePaletteLUT(paletteCurrent,lut);
+  paletteDirty=false;
+}
+function paint(){
+  if(!context||!field||!imageData||contextLost)return;
+  field.render(imageData.data,{style,lut});
+  context.putImageData(imageData,0,0);
+  renderCount++;
+}
+function stopScheduled(){
+  if(frameId){cancelAnimationFrame(frameId);frameId=0;}
+  previousTime=null;accumulator=0;
+  // Warm-prime the next observation instead of rewinding RNG/onset state.
+  conditioner.step({},0,{playing:false});
+}
+function schedule(){
+  if(eligible()&&!frameId)frameId=requestAnimationFrame(onFrame);
+}
+function onFrame(timestamp){
+  frameId=0;
+  if(!eligible()){stopScheduled();return;}
+  if(previousTime===null){previousTime=timestamp;paint();schedule();return;}
+  // Wall time is bounded; dropped/hidden time never becomes a burst of catch-up.
+  const rawElapsed=(timestamp-previousTime)/1000;
+  previousTime=timestamp;
+  if(!Number.isFinite(rawElapsed)||rawElapsed<0||rawElapsed>.25){
+    accumulator=0;conditioner.step({},0,{playing:false});schedule();return;
+  }
+  const elapsed=Math.max(0,Math.min(.05,rawElapsed));
+  accumulator=Math.min(accumulator+elapsed,DT*3);
+  let count=0;
+  // Browser RAF timestamps are quantized around 60 Hz; accept a sub-ms
+  // tolerance so 16.6/16.7ms pairs do not visibly skip every other paint.
+  while(accumulator>=DT-.00025&&count<3){
+    currentStrength=targetStrength+(currentStrength-targetStrength)*Math.exp(-DT/.18);
+    signalTime+=DT;
+    const values=syntheticFeatures(signalTime,signal),force=conditioner.step(values,DT,mode());
+    force.forceScale=force.active?currentStrength:0;
+    if(field.step(force,DT)){frameStepCount++;simulationTime+=DT;}
+    lastForce=force;
+    updatePalette(DT);
+    accumulator=Math.max(0,accumulator-DT);count++;
+  }
+  if(count)paint();
+  if(timestamp-lastDisplayAt>100){lastDisplayAt=timestamp;paintSignal();}
+  schedule();
+}
+function paintSignal(){
+  // Native controls and text stay still; these bars report the synthetic input.
+  signalBass.value=clamp01(lastForce.bass||0);
+  signalMid.value=clamp01(lastForce.mid||0);
+  signalHigh.value=clamp01(lastForce.high||0);
+}
+function syncControls(){
+  const visuallyPaused=stateReduced()||targetStrength===0||contextLost;
+  playButton.disabled=visuallyPaused;
+  playButton.textContent=playing&&!visuallyPaused?"Pause preview":"Play preview";
+  playButton.setAttribute("aria-pressed",String(playing&&!visuallyPaused));
+  reduceButton.setAttribute("aria-pressed",String(stateReduced()));
+  reduceButton.textContent=stateReduced()?"Reduced motion on":"Reduced motion off";
+  reduceButton.disabled=reducedSystem();
+  overlayButton.setAttribute("aria-pressed",String(overlay));
+  overlayButton.textContent=overlay?"Hide reading preview":"Show reading preview";
+  stageOverlay.hidden=!overlay;
+  styleSelect.value=style;paletteSelect.value=paletteLocked?paletteId:"style-default";qualitySelect.value=quality;
+  if(paletteSelect.options[0])paletteSelect.options[0].textContent="Style default · "+paletteById(STYLES[style].palette).label;
+  signalSelect.value=signal;strengthInput.value=String(Math.round(targetStrength*100));
+  strengthValue.textContent=Math.round(targetStrength*100)+"%";
+  styleTitle.textContent=STYLES[style].label;
+  styleDescription.textContent=STYLES[style].description;
+  document.documentElement.style.setProperty("--accent",paletteById(paletteId).accent);
+  const message=contextLost?"Renderer temporarily unavailable":reducedSystem()?"Browser preference: reduced motion":stateReduced()?"Reduced motion · field still":document.hidden?"Hidden · field suspended":targetStrength===0?"Motion strength zero · field still":playing?"Running · silent synthetic input":"Paused · field still";
+  if(message!==lastStatus){status.textContent=message;lastStatus=message;}
+}
+function applyGate(){
+  syncControls();
+  if(eligible())schedule();
+  else {stopScheduled();lastForce={bass:0,mid:0,high:0,pulse:0,energy:0,active:false};paintSignal();}
+}
+function setPlaying(value){playing=Boolean(value);applyGate();}
+function setReducedMotion(value){reducedUser=Boolean(value);applyGate();}
+function setPalette(value,manual=true){
+  if(value==="style-default"){paletteLocked=false;value=STYLES[style].palette;manual=false;}
+  else if(manual)paletteLocked=true;
+  const selected=paletteById(value);
+  if(selected.id===paletteId){syncControls();return;}
+  paletteId=selected.id;
+  paletteStart.set(paletteCurrent);paletteLinear(selected.colors,paletteTarget);paletteElapsed=0;paletteDirty=true;
+  if(!eligible()){
+    paletteCurrent.set(paletteTarget);paletteElapsed=paletteDuration;paletteDirty=false;makePaletteLUT(paletteCurrent,lut);paint();
+  }else schedule();
+  syncControls();
+}
+function setStyle(value){
+  if(!styles.includes(value)||value===style)return;
+  style=value;if(!paletteLocked)setPalette(STYLES[value].palette,false);paint();syncControls();
+}
+function setQuality(value){
+  if(!Object.hasOwn(qualityBudgets,value)||value===quality)return;
+  quality=value;rebuildGrid();syncControls();applyGate();
+}
+function setSignal(value){
+  if(!["drift","pulse","dynamic"].includes(value)||value===signal)return;
+  signal=value;conditioner.step({},0,{playing:false});syncControls();
+}
+function setStrength(value){
+  const next=Number(value);if(!Number.isFinite(next))return;
+  targetStrength=clamp01(next);
+  if(targetStrength===0){
+    currentStrength=0;
+    if(field){field.velocityX.fill(0);field.velocityY.fill(0);}
+  }
+  applyGate();
+}
+function toggleOverlay(){overlay=!overlay;syncControls();}
+function reset(){
+  stopScheduled();conditioner.reset();signalTime=0;simulationTime=0;resetCount++;
+  lastForce={bass:0,mid:0,high:0,pulse:0,energy:0,active:false};paintSignal();
+  if(field){field.reset();paint();}
+  applyGate();
+}
+
+for(const key of styles){const o=document.createElement("option");o.value=key;o.textContent=STYLES[key].label;styleSelect.append(o);}
+const autoPalette=document.createElement("option");autoPalette.value="style-default";paletteSelect.append(autoPalette);
+for(const p of PALETTES){const o=document.createElement("option");o.value=p.id;o.textContent=p.label;paletteSelect.append(o);}
+styleSelect.addEventListener("change",()=>setStyle(styleSelect.value));
+paletteSelect.addEventListener("change",()=>setPalette(paletteSelect.value));
+qualitySelect.addEventListener("change",()=>setQuality(qualitySelect.value));
+signalSelect.addEventListener("change",()=>setSignal(signalSelect.value));
+strengthInput.addEventListener("input",()=>setStrength(Number(strengthInput.value)/100));
+playButton.addEventListener("click",()=>setPlaying(!playing));
+reduceButton.addEventListener("click",()=>setReducedMotion(!reducedUser));
+overlayButton.addEventListener("click",toggleOverlay);
+resetButton.addEventListener("click",reset);
+const resize=()=>{if(resizePending)return;resizePending=true;queueMicrotask(()=>{resizePending=false;rebuildGrid();applyGate();});};
+if(typeof ResizeObserver==="function")new ResizeObserver(resize).observe(stage);
+else addEventListener("resize",resize,{passive:true});
+document.addEventListener("visibilitychange",()=>{stopScheduled();if(!document.hidden)paint();applyGate();});
+media.addEventListener?.("change",()=>{stopScheduled();applyGate();});
+canvas.addEventListener("contextlost",event=>{event.preventDefault?.();contextLost=true;stopScheduled();applyGate();});
+canvas.addEventListener("contextrestored",()=>{contextLost=false;context=canvas.getContext("2d",{alpha:false});
+  if(context&&field){imageData=context.createImageData(field.width,field.height);allocationCount++;paint();}applyGate();});
+addEventListener("pagehide",()=>{pageSuspended=true;stopScheduled();});
+addEventListener("pageshow",()=>{pageSuspended=false;applyGate();});
+
+// Local inspection/coarse control only for offline demo QA. No live media controls.
+globalThis.fluidDemo=Object.freeze({snapshot:()=>Object.freeze({
+  playing,hidden:document.hidden,reducedMotion:stateReduced(),systemReducedMotion:reducedSystem(),contextLost,
+  rafPending:Boolean(frameId),fieldWidth:field?.width||0,fieldHeight:field?.height||0,
+  frameStepCount,renderCount,allocationCount,simulationTime,quality,style,palette:paletteId,strength:targetStrength,
+  signal,paletteLocked,resetCount,metrics:field?.metrics()??null}),
+  setPlaying,setReducedMotion,setStyle,setPalette,setQuality,setStrength,setSignal,reset
+});
+rebuildGrid(true);syncControls();applyGate();
+
+
+})();
+</script>
+</body>
+</html>
+
